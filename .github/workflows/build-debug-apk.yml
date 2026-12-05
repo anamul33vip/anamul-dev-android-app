@@ -1,16 +1,10 @@
 name: Build ANAMUL DEV Debug APK
 
-on:
+'on':
   push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-debug-apk.yml'
-      - '.github/workflows/build-apk.yml'
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle'
-      - 'gradle.properties'
-  workflow_dispatch:
+    branches:
+      - main
+  workflow_dispatch: {}
 
 permissions:
   contents: read
