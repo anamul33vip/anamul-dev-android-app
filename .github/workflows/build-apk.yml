@@ -1,16 +1,7 @@
-name: Build ANAMUL DEV Android APK
+name: Build ANAMUL DEV Debug APK
 
 on:
   workflow_dispatch:
-    inputs:
-      build_type:
-        description: APK variant to build
-        required: true
-        default: debug
-        type: choice
-        options:
-          - debug
-          - release
 
 permissions:
   contents: read
@@ -40,35 +31,16 @@ jobs:
       - name: Install Android 35 platform and build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Prepare release signing key
-        if: ${{ inputs.build_type == 'release' }}
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$ANDROID_KEYSTORE_BASE64" || { echo 'Missing repository secret ANDROID_KEYSTORE_BASE64'; exit 1; }
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/anamul-dev-upload-key.jks"
-          test -s "$RUNNER_TEMP/anamul-dev-upload-key.jks"
-
-      - name: Build debug APK
-        if: ${{ inputs.build_type == 'debug' }}
+      - name: Build debug APK (signed with the runner's generated debug key)
         run: gradle --no-daemon assembleDebug
 
-      - name: Build signed release APK
-        if: ${{ inputs.build_type == 'release' }}
-        env:
-          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/anamul-dev-upload-key.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: anamuldev
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
-
       - name: Verify APK signature
-        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "app/build/outputs/apk/${{ inputs.build_type }}/app-${{ inputs.build_type }}.apk"
+        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: anamul-dev-${{ inputs.build_type }}-apk
-          path: app/build/outputs/apk/${{ inputs.build_type }}/app-${{ inputs.build_type }}.apk
+          name: anamul-dev-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
