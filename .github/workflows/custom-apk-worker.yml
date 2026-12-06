@@ -278,9 +278,14 @@ jobs:
           apk="app/build/outputs/apk/debug/app-debug.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           badging="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")"
-          grep -Fq "package: name='com.anamuldev.smoketest'" <<< "$badging"
-          grep -Fq "application-label:'ANAMUL Smoke Test'" <<< "$badging"
-          unzip -l "$apk" | grep -Fq 'drawable-nodpi/custom_launcher_foreground.png'
+          printf '%s\n' "$badging" | grep -E "^(package:|application-label:)"
+          grep -Fq "package: name='com.anamuldev.smoketest'" <<< "$badging" || { echo 'Smoke APK package ID does not match.' >&2; exit 1; }
+          grep -Fq "application-label:'ANAMUL Smoke Test'" <<< "$badging" || { echo 'Smoke APK label does not match.' >&2; exit 1; }
+          zip_entries="$(unzip -Z1 "$apk")"
+          if ! grep -Eq '^res/[^[:space:]]*/custom_launcher_foreground\.png$' <<< "$zip_entries"; then
+            echo 'Smoke APK is missing the generated launcher foreground resource.' >&2
+            exit 1
+          fi
 
       - name: Remove all disposable test inputs and outputs
         if: always()
