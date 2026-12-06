@@ -2,12 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+def customPackageName = project.findProperty('customPackageName') ?: 'com.anamuldev.app'
+
 android {
     namespace 'com.anamuldev.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.anamuldev.app'
+        applicationId customPackageName
         minSdk 23
         targetSdk 35
         versionCode 1

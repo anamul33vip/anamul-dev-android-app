@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_app_name">ANAMUL DEV</string>
+    <string name="custom_package_name" translatable="false">com.anamuldev.app</string>
+    <string name="custom_job_id" translatable="false"></string>
+    <string name="custom_passcode_salt" translatable="false"></string>
+    <string name="custom_passcode_hash" translatable="false"></string>
+    <bool name="custom_passcode_enabled">false</bool>
+    <integer name="custom_pbkdf2_iterations">210000</integer>
+</resources>
